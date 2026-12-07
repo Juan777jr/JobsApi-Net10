@@ -59,4 +59,4 @@ Content-Type: application/json
 }
 
 ### 8. Eliminar (cambia el 4 por el id que te devolvió la petición 5)
-DELETE {{url}}/4
+DELETE {{url}}/6

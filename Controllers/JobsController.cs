@@ -8,15 +8,14 @@ namespace JobsApi.Controllers;
 [Route("api/jobs")]
 public class JobsController(JobRepository repository) : ControllerBase
 {
-
-    // GET /api/jobs ?_ page=18_per_page=3 (mismos nombres que usa json-server)
+    // GET /api/jobs ?_ page=1&_per_page=3
     [HttpGet]
     public async Task<IActionResult> GetAll(
         [FromQuery(Name = "_page")] int page = 1,
         [FromQuery(Name = "_per_page")] int perPage = 10)
     {
 
-        // PENDIENTE: validar que page y perPage sean mayores que e
+        // PENDIENTE: validar que page y perPage sean mayores que 0
         var jobs = await repository.GetAllAsync(page, perPage);
 
         // EL frontend Lee "data". json-server tambien devuelve first, prev, next, Last,
@@ -28,18 +27,31 @@ public class JobsController(JobRepository repository) : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
-        var job = await repository.GetByIdAsync(id);
-        return job == null ? NotFound() : Ok(job);
+        var job = await repository. GetByIdAsync(id);
+        return job is null ? NotFound() : Ok(job);
     }
 
-    // CHECKPOINT 3: crear, actualizar y eliminar se conectan a La base en el checkpoint 4.
-    // Mientras tonto responden 501 (Not ImpLemented).
+    // POST /api/jobs
     [HttpPost]
-    public IActionResult Create(Job job) => StatusCode(501);
+    public async Task<IActionResult> Create(Job job)
+    {
+        var created = await repository.CreateAsync(job);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+    }
 
+    // PUT /api/jobs/5
     [HttpPut("{id:int}")]
-    public IActionResult Update(int id, Job job) => StatusCode(501);
+    public async Task<IActionResult> Update(int id, Job job)
+    {
+        var updated = await repository.UpdateAsync(id, job);
+        return updated ? Ok(job) : NotFound();
+    }
 
+    // DELETE /api/jobs/5
     [HttpDelete("{id:int}")]
-    public IActionResult Delete(int id) => StatusCode(501);
+    public async Task<IActionResult> Delete(int id)
+    {
+        var deleted = await repository.DeleteAsync(id);
+        return deleted ? NoContent() : NotFound();
+    }
 }
